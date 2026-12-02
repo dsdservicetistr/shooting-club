@@ -1,4 +1,7 @@
 // ข้อมูลตัวอย่าง ใช้เมื่อยังไม่ได้ตั้ง API_URL หรือเปิดหน้าเว็บด้วย ?demo=1
+function PH(t) { // ภาพตัวอย่างสร้างเอง (ใช้เมื่อเปิดโหมด demo)
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#b8c2bc"/><circle cx="400" cy="300" r="120" fill="none" stroke="#fff" stroke-width="14"/><text x="400" y="520" font-size="44" text-anchor="middle" fill="#2b3a35" font-family="sans-serif">' + t + '</text></svg>');
+}
 window.CLUB_DEMO = {
   config: {
     club_name: 'ชมรมยิงปืน วว.',
@@ -8,23 +11,18 @@ window.CLUB_DEMO = {
     logo: '',
     contact_phone: '02-577-9000 ต่อ 9356',
     contact_name: 'ประธานชมรม',
-    trial_rounds: '10',
-    full_box_rounds: '',
-    full_box_price: '',
     venue: '',
-    banner_show: '1',
-    banner_text: 'เร็ว ๆ นี้ ให้ลอง Beretta T1',
-    banner_image: '',
-    perk_show: '1',
-    perk_image: '',
-    perk_caption: 'ให้ลอง Beretta T1',
-    perk_ribbon: 'เร็ว ๆ นี้'
+    video_show: '1',
+    video_url: 'https://youtu.be/dQw4w9WgXcQ',
+    video_id: 'dQw4w9WgXcQ',
+    video_title: '',
+    highlights_limit: '6'
   },
   members: [
-    { id: 'M001', full_name: 'ประธานผู้ก่อตั้ง ตัวอย่าง', photo: '', role: 'ประธานผู้ก่อตั้ง', tagline: 'คำโปรยของประธานผู้ก่อตั้ง', bio: 'ประวัติโดยย่อ เช่น ก่อตั้งชมรมเมื่อใด และมีบทบาทอย่างไรในการสร้างชมรมให้เติบโต' },
-    { id: 'M002', full_name: 'ประธานปัจจุบัน ตัวอย่าง', photo: '', role: 'ประธานปัจจุบัน', tagline: 'คำโปรยของประธานปัจจุบัน', bio: 'ประวัติโดยย่อ เช่น เริ่มยิงปืนเมื่อใด และเป้าหมายของชมรมในช่วงที่ดูแลอยู่' },
-    { id: 'M003', full_name: 'รองประธาน ตัวอย่าง', photo: '', role: 'รองประธาน', tagline: 'คำโปรยของรองประธาน', bio: 'ประวัติโดยย่อของรองประธาน' },
-    { id: 'M004', full_name: 'เหรัญญิก ตัวอย่าง', photo: '', role: 'เหรัญญิก' },
+    { id: 'M001', full_name: 'ประธานผู้ก่อตั้ง ตัวอย่าง', first_name: 'ประธานผู้ก่อตั้ง', last_name: 'ตัวอย่าง', photo: '', role: 'ประธานผู้ก่อตั้ง', tagline: 'คำโปรยของประธานผู้ก่อตั้ง' },
+    { id: 'M002', full_name: 'ประธานปัจจุบัน ตัวอย่าง', first_name: 'ประธานปัจจุบัน', last_name: 'ตัวอย่าง', photo: '', role: 'ประธานปัจจุบัน', tagline: 'คำโปรยของประธานปัจจุบัน' },
+    { id: 'M003', full_name: 'รองประธาน ตัวอย่าง', first_name: 'รองประธาน', last_name: 'ตัวอย่าง', photo: '', role: 'รองประธาน', tagline: 'คำโปรยของรองประธาน' },
+    { id: 'M004', full_name: 'เหรัญญิก ตัวอย่าง', first_name: 'เหรัญญิก', last_name: 'ตัวอย่าง', photo: '', role: 'เหรัญญิก' },
     { id: 'M005', full_name: 'สมาชิก ตัวอย่างหนึ่ง', photo: '', role: '' },
     { id: 'M006', full_name: 'นายสมาชิก ตัวอย่างสอง', photo: '', role: '' }
   ],
@@ -39,5 +37,12 @@ window.CLUB_DEMO = {
   ],
   gallery: [
     { id: 'G002', year: 2569, type: 'video', thumb: '', full: '', youtube: 'dQw4w9WgXcQ', caption: 'คลิปตัวอย่าง' }
-  ]
+  ],
+  awards: [
+    { id: 'A001', member_id: 'M002', title: 'ชนะเลิศ การแข่งขันตัวอย่าง', venue: 'สนามตัวอย่าง', date: '2026-06-14', score: 97, photo: PH('รูปรางวัล') },
+    { id: 'A002', member_id: 'M002', title: 'รองชนะเลิศ การแข่งขันตัวอย่าง', venue: 'สนามตัวอย่าง', date: '2025-06-15', score: 92, photo: '' }
+  ],
+  highlights: [1, 2, 3, 4, 5, 6, 7].map(function (n) {
+    return { id: 'H' + n, caption: n === 1 ? 'คำบรรยายภาพตัวอย่าง' : '', thumb: PH('กิจกรรม ' + n), full: PH('กิจกรรม ' + n) };
+  })
 };

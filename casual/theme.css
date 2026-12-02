@@ -25,7 +25,6 @@ h1, h2, h3 { font-weight: 700; }
 .site-header { border-bottom: 3px solid var(--ink); }
 .nav a:hover { border-bottom-color: var(--ink); }
 .nav a[aria-current="page"] { border-bottom-width: 0; background: var(--bg); border-radius: 999px; padding: 6px 16px; box-shadow: 0 0 0 2px var(--ink); }
-.banner { border-bottom: 3px solid var(--ink); }
 
 .btn { border: 3px solid var(--ink); box-shadow: var(--pop); transition: transform .12s, box-shadow .12s; }
 .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); filter: none; }
@@ -43,9 +42,6 @@ h1, h2, h3 { font-weight: 700; }
 .perks { gap: 24px; }
 .perk { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--pop); }
 .perk h3 { margin-bottom: .3em; }
-.perk-main { background: var(--mark); border-top: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-.perk-big span { color: var(--ink); }
-.perk-fact { color: var(--ink); background: var(--tint); display: inline-block; padding: 0 10px; border-radius: 8px; }
 .join { background: var(--header-bg); border-top: 3px solid var(--ink); margin-bottom: -40px; padding-bottom: 96px; }
 .join-phone a { border-bottom: 4px solid var(--ink); }
 .join-who { color: var(--ink); }
@@ -71,6 +67,12 @@ h1, h2, h3 { font-weight: 700; }
 .photo, .video, .video-frame { border: 3px solid var(--ink); box-shadow: var(--pop); }
 .play { background: var(--mark); border: 3px solid var(--ink); }
 .play::after { border-left-color: var(--ink); left: 26px; }
-.perk-feature { padding: 14px; }
-.feature-media { border: 3px solid var(--ink); }
-.feature-text { padding: 16px 8px 6px; }
+
+.notice { background: #fff; border: 3px solid var(--ink); border-left-width: 10px; border-left-color: var(--mark); border-radius: 12px; box-shadow: var(--pop); }
+.join .notice { background: #fff; }
+.member-name .nm-last { font-weight: 500; }
+.leader-row .member-photo { transform: rotate(-1.5deg); }
+.award { border-top: 0; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 12px; box-shadow: var(--pop); }
+.award-photo { border: 3px solid var(--ink); }
+.award-score b { color: var(--mark); -webkit-text-stroke: .5px var(--ink); }
+.video-one .video { border-radius: var(--radius); }

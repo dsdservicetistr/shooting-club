@@ -22,6 +22,43 @@
   /* ---------- โครงหน้า: หัว / ท้าย ---------- */
   function pageFile() { return document.body.getAttribute('data-page') + '.html'; }
 
+  function ytId(v) {
+    v = String(v || '').trim();
+    var m = v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+    return m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : '');
+  }
+  function ytThumb(id) { return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg'; }
+
+  // เปิดภาพขยาย (ใช้ร่วมกันทั้งหน้าแรกและหน้าผลแข่ง)
+  function lightboxHtml() {
+    return '<dialog id="lb" class="lightbox"><button type="button" class="lb-close" aria-label="ปิด">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="ภาพก่อนหน้า">&lsaquo;</button><img id="lb-img" alt=""><button type="button" class="lb-nav lb-next" aria-label="ภาพถัดไป">&rsaquo;</button><p id="lb-cap" class="lb-cap"></p></dialog>';
+  }
+  function makeLightbox() {
+    var lb = document.getElementById('lb'), img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
+    var list = [], idx = 0;
+    function open(i) {
+      idx = (i + list.length) % list.length;
+      img.src = list[idx].full || list[idx].thumb; cap.textContent = list[idx].caption || '';
+      if (!lb.open) lb.showModal();
+    }
+    lb.querySelector('.lb-close').addEventListener('click', function () { lb.close(); });
+    lb.querySelector('.lb-prev').addEventListener('click', function () { open(idx - 1); });
+    lb.querySelector('.lb-next').addEventListener('click', function () { open(idx + 1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+    return { open: open, set: function (photos) { list = photos; } };
+  }
+  // วิดีโอ YouTube: กดที่ภาพปกแล้วค่อยโหลดตัวเล่น (หน้าเว็บจึงเบา)
+  function wireVideos(root) {
+    root.addEventListener('click', function (e) {
+      var v = e.target.closest('.video');
+      if (!v) return;
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.getAttribute('data-yt')) + '?autoplay=1';
+      f.title = 'วิดีโอ'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+      f.className = 'video-frame'; v.replaceWith(f);
+    });
+  }
+
   function header(cfg) {
     var logo = cfg.logo ? '<img class="brand-logo" src="' + esc(C.driveImg(cfg.logo, 600)) + '" alt="">' : '';
     var pages = [['index', T.nav.home], ['members', T.nav.members], ['results', T.nav.results]];
@@ -37,6 +74,7 @@
     var other = T.other;
     return '<div class="wrap foot">' +
       '<p class="foot-name">' + esc(cfg.club_name) + '</p>' +
+      '<p class="foot-note">' + esc(T.footNote) + '</p>' +
       '<div class="switcher" role="group" aria-label="' + esc(T.switcherLabel) + '">' +
       '<span class="switcher-label">' + esc(T.switcherLabel) + '</span>' +
       '<span class="seg-wrap">' +
@@ -48,26 +86,8 @@
   }
 
   /* ---------- หน้าแรก ---------- */
-  // การ์ด "เร็ว ๆ นี้" (เช่น ให้ลอง Beretta T1) — รูปมาจาก Config: perk_image
-  function featureCard(cfg) {
-    if (cfg.perk_show !== undefined && cfg.perk_show !== '' && !C.isOn(cfg.perk_show)) return '';
-    var ph = '<div class="feature-ph" aria-hidden="true">' + targetSvg() + '</div>';
-    var media = ph + (cfg.perk_image
-      ? '<img src="' + esc(C.driveImg(cfg.perk_image, 1200)) + '" alt="' + esc(cfg.perk_caption || T.perks.featureTitle) + '" loading="lazy" referrerpolicy="no-referrer" data-sizes="1000,800,500" onerror="CLUB.imgFallback(this)">'
-      : '');
-    return '<article class="perk perk-feature"><div class="feature-media' + (cfg.perk_image ? ' has-img' : '') + '">' + media +
-      '<span class="ribbon">' + esc(cfg.perk_ribbon || T.perks.ribbon) + '</span></div>' +
-      '<div class="feature-text"><h3>' + esc(cfg.perk_caption || T.perks.featureTitle) + '</h3><p>' + esc(T.perks.featureBody) + '</p></div></article>';
-  }
-
   function renderHome(cfg) {
     var h = '';
-    if (C.isOn(cfg.banner_show) && cfg.banner_text) {
-      h += '<div class="banner"><div class="wrap banner-in">' +
-        (cfg.banner_image ? '<img class="banner-img" src="' + esc(C.driveImg(cfg.banner_image, 1200)) + '" alt="">' : '') +
-        '<span>' + esc(cfg.banner_text) + '</span></div></div>';
-    }
-
     var founded = cfg.founded_year ? '<p class="hero-meta">' + esc(T.foundedPrefix) + esc(cfg.founded_year) + '</p>' : '';
     h += '<section class="hero"><div class="wrap hero-in">' +
       '<div class="hero-text"><h1>' + esc(cfg.club_name) + '</h1>' +
@@ -80,64 +100,104 @@
     h += '<section class="block"><div class="wrap narrow"><h2>' + esc(T.about.title) + '</h2>' +
       T.about.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div></section>';
 
-    // สวัสดิการ
-    var trial = cfg.trial_rounds || '10';
-    var box = [];
-    if (cfg.full_box_rounds) box.push('เต็มกล่อง ' + cfg.full_box_rounds + ' นัด');
-    if (cfg.full_box_price) box.push(Number(cfg.full_box_price).toLocaleString('th-TH') + ' บาท');
-    var boxLine = box.length ? '<p class="perk-fact">' + esc(box.join(' · ')) + '</p>' : '';
+    // สิ่งที่ชมรมมีให้ (ไม่ระบุจำนวนนัดหรือราคา — รายละเอียดสอบถามที่ชมรม)
     h += '<section class="block block-tint"><div class="wrap"><h2>' + esc(T.perks.title) + '</h2><div class="perks">' +
-      '<article class="perk perk-main"><p class="perk-big"><span>' + esc(trial) + '</span> นัด</p>' +
-      '<div><h3>' + esc(T.perks.trialTitle) + '</h3><p>' + esc(T.perks.trialBody) + '</p></div></article>' +
-      '<article class="perk"><h3>' + esc(T.perks.boxTitle) + '</h3><p>' + esc(T.perks.boxBody) + '</p>' + boxLine + '</article>' +
-      '<article class="perk"><h3>' + esc(T.perks.coachTitle) + '</h3><p>' + esc(T.perks.coachBody) + '</p></article>' +
-      '<article class="perk"><h3>' + esc(T.perks.welcomeTitle) + '</h3><p>' + esc(T.perks.welcomeBody) + '</p></article>' +
-      featureCard(cfg) +
+      T.perks.items.map(function (it) { return '<article class="perk"><h3>' + esc(it[0]) + '</h3><p>' + esc(it[1]) + '</p></article>'; }).join('') +
       '</div>' +
       (cfg.venue ? '<p class="venue">' + esc(T.venuePrefix) + esc(cfg.venue) + '</p>' : '') +
       '</div></section>';
 
-    // ความปลอดภัย
+    // รูปกิจกรรม (แท็บ Highlights — เลือกและเรียงลำดับโดยแอดมิน)
+    var limit = Number(cfg.highlights_limit) || 6;
+    var hl = (D.highlights || []).filter(function (x) { return x.thumb; }).slice(0, limit);
+    if (hl.length) {
+      h += '<section class="block"><div class="wrap"><h2>' + esc(T.highlights.title) + '</h2><ul class="photo-grid hl-grid">' +
+        hl.map(function (p, i) {
+          return '<li><button type="button" class="photo" data-i="' + i + '" aria-label="' + esc(T.results.openPhoto) + '"><img src="' + esc(p.thumb) + '" alt="' + esc(p.caption || '') + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
+            (p.caption ? '<p class="cap">' + esc(p.caption) + '</p>' : '') + '</li>';
+        }).join('') + '</ul></div></section>' + lightboxHtml();
+    }
+
+    // วิดีโอ (YouTube) — แสดงเมื่อมีลิงก์ และ video_show ไม่ใช่ 0
+    var vid = cfg.video_id || ytId(cfg.video_url);
+    var vidOn = cfg.video_show === undefined || cfg.video_show === '' || C.isOn(cfg.video_show);
+    if (vid && vidOn) {
+      h += '<section class="block block-tint"><div class="wrap"><h2>' + esc(cfg.video_title || T.video.title) + '</h2>' +
+        '<div class="video-one"><button type="button" class="video" data-yt="' + esc(vid) + '" aria-label="' + esc(T.results.playVideo) + '"><img src="' + esc(ytThumb(vid)) + '" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></button></div></div></section>';
+    }
+
     h += '<section class="block"><div class="wrap narrow"><h2>' + esc(T.safety.title) + '</h2><p>' + esc(T.safety.body) + '</p></div></section>';
 
-    // เข้าร่วม
     h += '<section class="block join" id="join"><div class="wrap narrow"><h2>' + esc(T.join.title) + '</h2><p>' + esc(T.join.body) + '</p>' +
       '<p class="join-phone"><a href="' + esc(C.telHref(cfg.contact_phone)) + '">' + esc(cfg.contact_phone) + '</a></p>' +
-      '<p class="join-who">' + esc(T.join.contactPrefix) + esc(cfg.contact_name || '') + '</p></div></section>';
-    return h;
+      '<p class="join-who">' + esc(T.join.contactPrefix) + esc(cfg.contact_name || '') + '</p>' +
+      '<p class="notice">' + esc(T.join.notice) + '</p></div></section>';
+    return { html: h, hl: hl };
+  }
+
+  function wireHome(r) {
+    wireVideos(document.getElementById('app'));
+    if (!r.hl.length) return;
+    var lb = makeLightbox(); lb.set(r.hl);
+    document.querySelector('.hl-grid').addEventListener('click', function (e) {
+      var p = e.target.closest('.photo'); if (p) lb.open(Number(p.getAttribute('data-i')));
+    });
   }
 
   /* ---------- สมาชิก ---------- */
-  // ชื่อไทย: ชื่อกับนามสกุลต้องไม่ถูกตัดกลางคำ — ขึ้นบรรทัดใหม่ได้เฉพาะตรงช่องว่าง
-  function fmtName(n) {
-    return String(n || '').trim().split(/\s+/).map(function (w) { return '<span class="nm">' + esc(w) + '</span>'; }).join(' ');
+  // ชื่อ/นามสกุล: ใช้คอลัมน์ first_name/last_name ถ้ามี ไม่มีก็แยกจาก full_name ที่ช่องว่างแรก
+  function nameParts(m) {
+    var f = String(m.first_name || '').trim(), l = String(m.last_name || '').trim();
+    if (f || l) return [f, l];
+    var t = String(m.full_name || '').trim().split(/\s+/);
+    return [t[0] || '', t.slice(1).join(' ')];
   }
+  function fullName(m) { var p = nameParts(m); return (p[0] + ' ' + p[1]).trim(); }
+  // ชื่อไทย: ชื่อกับนามสกุลต้องไม่ถูกตัดกลางคำ
+  function nm(w) { return w ? '<span class="nm">' + esc(w) + '</span>' : ''; }
+  function fmtName(m) { var p = nameParts(m); return nm(p[0]) + (p[1] ? ' ' + nm(p[1]) : ''); }
 
   function photoHtml(m) {
-    var ch = esc((m.full_name || '?').charAt(0));
+    var ch = esc((fullName(m) || '?').charAt(0));
     return m.photo
-      ? '<img src="' + esc(C.driveImg(m.photo, 500)) + '" alt="' + esc(m.full_name) + '" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'ph-empty\',textContent:\'' + ch + '\'}))">'
+      ? '<img src="' + esc(C.driveImg(m.photo, 500)) + '" alt="' + esc(fullName(m)) + '" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'ph-empty\',textContent:\'' + ch + '\'}))">'
       : '<span class="ph-empty">' + ch + '</span>';
   }
 
-  // ประธาน/รองประธาน (ช่อง role มีคำว่า "ประธาน") แสดงเป็นแถวใหญ่: รูปซ้าย + ชื่อ + คำโปรย + ประวัติ
-  function isLeader(m) { return /ประธาน/.test(String(m.role || '')); }
-  function leaderRow(m) {
-    return '<li class="member leader-row" data-name="' + esc(m.full_name) + '"><div class="member-photo">' + photoHtml(m) + '</div>' +
-      '<div class="leader-text"><p class="leader-role">' + esc(m.role) + '</p><h3 class="member-name">' + fmtName(m.full_name) + '</h3>' +
-      (m.tagline ? '<p class="leader-tagline">' + esc(m.tagline) + '</p>' : '') +
-      (m.bio ? '<p class="leader-bio">' + esc(m.bio) + '</p>' : '') + '</div></li>';
+  // รางวัลของผู้นำ (แท็บ Awards ผูกด้วย member_id): สนาม รูป คะแนน
+  function awardsHtml(m) {
+    var list = (D.awards || []).filter(function (a) { return String(a.member_id) === String(m.id); });
+    if (!list.length) return '';
+    return '<div class="awards"><h4>' + esc(T.members.awardsTitle) + '</h4><ul class="award-list">' + list.map(function (a) {
+      var meta = [a.venue, C.thaiDate(a.date)].filter(Boolean).join(' · ');
+      return '<li class="award">' + (a.photo ? '<div class="award-photo"><img src="' + esc(C.driveImg(a.photo, 800)) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></div>' : '') +
+        '<div class="award-body"><p class="award-title">' + esc(a.title) + '</p>' +
+        (meta ? '<p class="award-meta">' + esc(meta) + '</p>' : '') +
+        (a.score !== '' && a.score != null ? '<p class="award-score">' + esc(T.members.scoreLabel) + ' <b>' + esc(a.score) + '</b></p>' : '') + '</div></li>';
+    }).join('') + '</ul></div>';
   }
 
-  // คนอื่น ๆ: การ์ดเล็ก มีตำแหน่งใต้ชื่อ (ช่อง role ว่าง = สมาชิกทั่วไป)
+  // ประธาน/รองประธาน (ช่อง role มีคำว่า "ประธาน") แสดงเป็นแถวใหญ่: รูปซ้าย + ตำแหน่ง + ชื่อ + คำโปรย + รางวัล
+  function isLeader(m) { return /ประธาน/.test(String(m.role || '')); }
+  function leaderRow(m) {
+    return '<li class="member leader-row" data-name="' + esc(fullName(m)) + '"><div class="member-photo">' + photoHtml(m) + '</div>' +
+      '<div class="leader-text"><p class="leader-role">' + esc(m.role) + '</p><h3 class="member-name">' + fmtName(m) + '</h3>' +
+      (m.tagline ? '<p class="leader-tagline">' + esc(m.tagline) + '</p>' : '') +
+      awardsHtml(m) + '</div></li>';
+  }
+
+  // คนอื่น ๆ: การ์ดเล็ก รูป + ชื่อ + นามสกุล (คนละบรรทัด) + ตำแหน่ง (ว่าง = สมาชิกทั่วไป)
   function memberCard(m) {
-    return '<li class="member" data-name="' + esc(m.full_name) + '"><div class="member-photo">' + photoHtml(m) + '</div>' +
-      '<p class="member-name">' + fmtName(m.full_name) + '</p><p class="member-role">' + esc(m.role || T.members.noRole) + '</p></li>';
+    var p = nameParts(m);
+    return '<li class="member" data-name="' + esc(fullName(m)) + '"><div class="member-photo">' + photoHtml(m) + '</div>' +
+      '<p class="member-name"><span class="nm-first">' + nm(p[0]) + '</span>' + (p[1] ? '<span class="nm-last">' + nm(p[1]) + '</span>' : '') + '</p>' +
+      '<p class="member-role">' + esc(m.role || T.members.noRole) + '</p></li>';
   }
 
   function renderMembers() {
     var list = D.members || [];
     var h = '<section class="block page-head"><div class="wrap"><h1>' + esc(T.members.title) + '</h1><p>' + esc(T.members.lead) + '</p>' +
+      '<p class="notice">' + esc(T.members.consentNote) + '</p>' +
       '<label class="search"><span class="sr">' + esc(T.members.searchLabel) + '</span>' +
       '<input id="q" type="search" placeholder="' + esc(T.members.searchPlaceholder) + '" autocomplete="off"></label>' +
       '<p id="q-result" class="q-result" role="status"></p></div></section>';
@@ -173,8 +233,6 @@
   }
 
   /* ---------- ผลแข่งและภาพ ---------- */
-  function ytThumb(id) { return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg'; }
-
   function resultTable(rows) {
     if (!rows.length) return '';
     rows = rows.slice().sort(function (a, b) { return (Number(a.rank) || 999) - (Number(b.rank) || 999); });
@@ -231,43 +289,26 @@
     if (!ys.length) return h + '<section class="block"><div class="wrap"><p class="empty">' + esc(T.results.empty) + '</p></div></section>';
     h += '<section class="block"><div class="wrap"><div class="tabs" role="tablist" aria-label="เลือกปี">' +
       ys.map(function (y) { return '<button type="button" role="tab" class="tab" data-y="' + y + '">' + esc(T.results.yearPrefix) + y + '</button>'; }).join('') +
-      '</div><div id="year-body" class="year-body" role="tabpanel"></div></div></section>' +
-      '<dialog id="lb" class="lightbox"><button type="button" class="lb-close" aria-label="ปิด">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="ภาพก่อนหน้า">&lsaquo;</button><img id="lb-img" alt=""><button type="button" class="lb-nav lb-next" aria-label="ภาพถัดไป">&rsaquo;</button><p id="lb-cap" class="lb-cap"></p></dialog>';
+      '</div><div id="year-body" class="year-body" role="tabpanel"></div></div></section>' + lightboxHtml();
     return { html: h, years: ys };
   }
 
   function wireResults(ys) {
     var body = document.getElementById('year-body');
     var tabs = document.querySelectorAll('.tab');
-    var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
-    var photos = [], idx = 0;
+    var lb = makeLightbox();
 
     function show(year) {
       var c = yearContent(year);
-      body.innerHTML = c.html; photos = c.photos;
+      body.innerHTML = c.html; lb.set(c.photos);
       tabs.forEach(function (t) { var on = t.getAttribute('data-y') === String(year); t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); });
       history.replaceState(null, '', '#' + year);
     }
-    function open(i) {
-      idx = (i + photos.length) % photos.length;
-      lbImg.src = photos[idx].full || photos[idx].thumb; lbCap.textContent = photos[idx].caption || '';
-      if (!lb.open) lb.showModal();
-    }
     tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.getAttribute('data-y')); }); });
     body.addEventListener('click', function (e) {
-      var p = e.target.closest('.photo'); if (p) return open(Number(p.getAttribute('data-i')));
-      var v = e.target.closest('.video');
-      if (v) {
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.getAttribute('data-yt')) + '?autoplay=1';
-        f.title = 'วิดีโอ'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-        f.className = 'video-frame'; v.replaceWith(f);
-      }
+      var p = e.target.closest('.photo'); if (p) lb.open(Number(p.getAttribute('data-i')));
     });
-    lb.querySelector('.lb-close').addEventListener('click', function () { lb.close(); });
-    lb.querySelector('.lb-prev').addEventListener('click', function () { open(idx - 1); });
-    lb.querySelector('.lb-next').addEventListener('click', function () { open(idx + 1); });
-    lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+    wireVideos(body);
 
     var want = location.hash.replace('#', '');
     show(ys.indexOf(want) >= 0 ? want : ys[0]);
@@ -289,7 +330,7 @@
       document.getElementById('site-header').innerHTML = header(cfg);
       document.getElementById('site-footer').innerHTML = footer(cfg);
       var app = document.getElementById('app');
-      if (page === 'index') app.innerHTML = renderHome(cfg);
+      if (page === 'index') { var hr = renderHome(cfg); app.innerHTML = hr.html; wireHome(hr); }
       else if (page === 'members') { app.innerHTML = renderMembers(); wireSearch(); }
       else if (page === 'results') {
         var r = renderResults();

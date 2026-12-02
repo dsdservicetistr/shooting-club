@@ -29,11 +29,6 @@ p { margin: 0 0 1em; }
 .nav a:hover { border-bottom-color: var(--line); }
 .nav a[aria-current="page"] { border-bottom-color: var(--mark); font-weight: 600; }
 
-/* ป้ายคาด */
-.banner { background: var(--mark); color: var(--mark-ink); }
-.banner-in { display: flex; align-items: center; gap: 14px; padding-top: 10px; padding-bottom: 10px; font-weight: 600; }
-.banner-img { height: 44px; width: auto; border-radius: 4px; }
-
 /* ปุ่ม */
 .btn { display: inline-block; padding: 12px 24px; text-decoration: none; font-weight: 600; border: 2px solid var(--accent); border-radius: var(--radius); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
@@ -60,26 +55,15 @@ p { margin: 0 0 1em; }
 /* สวัสดิการ */
 .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; margin-top: 28px; }
 .perk { padding: 20px 0; border-top: 1px solid var(--line); }
-.perk-main { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; border-top: 3px solid var(--ink); }
-.perk-big { font-family: var(--font-head); font-size: 1.4rem; margin: 0; color: var(--ink); white-space: nowrap; }
-.perk-big span { font-size: clamp(4rem, 12vw, 6.5rem); line-height: 1; color: var(--mark); font-weight: 700; margin-right: .12em; }
-.perk-fact { font-weight: 600; color: var(--accent); }
 .venue { margin-top: 24px; color: var(--muted); }
 
-/* การ์ดเร็ว ๆ นี้ (รูปใหญ่เต็มความกว้าง + ริบบิ้นเฉียง) */
-.perk-feature { grid-column: 1 / -1; display: block; padding: 0; border-top: 3px solid var(--ink); margin-top: 8px; }
-.feature-media { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-height: 620px; width: 100%; background: var(--tint); border-radius: var(--radius); }
-.feature-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.feature-ph { height: 100%; display: grid; place-items: center; opacity: .35; padding: 24px; }
-.feature-ph .target { max-width: 340px; margin: 0; transform: none; filter: none; }
-/* มีรูปจริง: กรอบหดตามขนาดรูป ไม่ขยายรูปเล็กจนแตก (รูปใหญ่ย่อลงให้พอดีหน้าจอ) */
-.feature-media.has-img { width: fit-content; max-width: 100%; aspect-ratio: auto; max-height: none; }
-.feature-media.has-img > .feature-ph { display: none; }
-.feature-media.has-img > img { position: static; display: block; width: auto; height: auto; max-width: 100%; max-height: 620px; object-fit: contain; }
-.feature-text { padding: 18px 0 4px; }
-.feature-text h3 { font-size: 1.6rem; margin-bottom: .2em; }
-.feature-text p { margin: 0; color: var(--muted); }
-.ribbon { position: absolute; top: 38px; left: -68px; width: 280px; padding: 8px 0; text-align: center; transform: rotate(-45deg); background: var(--mark); color: var(--mark-ink); font-size: 1.25rem; font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+/* วิดีโอหน้าแรก + แถบรูปกิจกรรม */
+.video-one { max-width: 860px; }
+.hl-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+/* ข้อความแจ้ง (ไม่จำหน่าย / ความยินยอมข้อมูล) */
+.notice { margin-top: 24px; padding: 12px 16px; border-left: 4px solid var(--mark); background: var(--tint); font-size: .95rem; max-width: 46em; }
+.page-head .notice { color: var(--ink); margin: 0 0 20px; }
 
 /* เข้าร่วม */
 .join-phone { font-family: var(--font-head); font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 700; margin-bottom: .2em; }
@@ -101,6 +85,8 @@ p { margin: 0 0 1em; }
 .member-photo img { width: 100%; height: 100%; object-fit: cover; }
 .ph-empty { font-family: var(--font-head); font-size: 3rem; color: var(--muted); }
 .member-name { margin: 10px 0 0; font-weight: 600; line-height: 1.4; }
+.member-name .nm-first, .member-name .nm-last { display: block; }
+.member-name .nm-last { font-weight: 400; }
 
 /* ผู้นำ: แถวใหญ่ รูปชิดซ้าย */
 .nm { white-space: nowrap; }
@@ -113,7 +99,17 @@ p { margin: 0 0 1em; }
 .leader-tagline { margin: 0 0 .9em; font-size: 1.15rem; font-style: italic; color: var(--ink); }
 .leader-tagline::before { content: "\201C"; }
 .leader-tagline::after { content: "\201D"; }
-.leader-bio { margin: 0; color: var(--muted); }
+.awards { margin-top: 28px; }
+.awards h4 { margin: 0 0 12px; font-size: 1rem; color: var(--muted); font-family: var(--font-body); font-weight: 600; }
+.award-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.award { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 18px; align-items: start; padding-top: 16px; border-top: 1px solid var(--line); }
+.award:not(:has(.award-photo)) { grid-template-columns: 1fr; }
+.award-photo { aspect-ratio: 4 / 3; overflow: hidden; background: var(--tint); border-radius: var(--radius); }
+.award-photo img { width: 100%; height: 100%; object-fit: cover; }
+.award-title { margin: 0; font-weight: 600; }
+.award-meta { margin: 0; color: var(--muted); font-size: .95rem; }
+.award-score { margin: 4px 0 0; }
+.award-score b { font-family: var(--font-head); font-size: 1.3rem; color: var(--accent); }
 .member-role { margin: 2px 0 0; font-size: .9rem; color: var(--muted); }
 
 /* ผลแข่ง */
@@ -160,6 +156,7 @@ p { margin: 0 0 1em; }
 .seg { padding: 6px 20px; text-decoration: none; font-weight: 600; }
 .seg:hover { background: rgba(255, 255, 255, .15); }
 .seg.is-on { background: var(--footer-ink); color: var(--footer-bg); }
+.foot-note { width: 100%; margin: 0; font-size: .9rem; opacity: .85; order: 3; }
 .demo-note { width: 100%; margin: 0; font-size: .85rem; opacity: .75; }
 
 @media (max-width: 760px) {
@@ -168,10 +165,9 @@ p { margin: 0 0 1em; }
   .hero-art { order: -1; }
   .target { max-width: 280px; margin: 0 auto; }
   .perks { grid-template-columns: 1fr; }
-  .perk-main { grid-template-columns: 1fr; gap: 8px; }
-  .feature-media { aspect-ratio: 4 / 3; }
-  .ribbon { top: 26px; left: -60px; width: 220px; font-size: 1rem; }
-  .leader-row { grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 22px 0; }
+    .leader-row { grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 22px 0; }
+  .award { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
   .block { padding: 40px 0; }
   .scores th, .scores td { padding: 8px 6px; }

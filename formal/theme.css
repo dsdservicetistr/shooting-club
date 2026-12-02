@@ -25,3 +25,6 @@ h1, h2 { font-weight: 700; letter-spacing: -.005em; }
 h2 { padding-bottom: .35em; border-bottom: 1px solid var(--line); max-width: 760px; }
 .member-group h2, .page-head h1 + p { border: 0; }
 .block-tint h2 { border-bottom-color: var(--ink); }
+
+.notice { border-left-color: var(--accent); }
+.awards h4 { letter-spacing: .01em; }
