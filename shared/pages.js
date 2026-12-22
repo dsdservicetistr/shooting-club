@@ -86,6 +86,11 @@
   }
 
   /* ---------- หน้าแรก ---------- */
+  function photoLi(p, i) {
+    return '<li><button type="button" class="photo" data-i="' + i + '" aria-label="' + esc(T.results.openPhoto) + '"><img src="' + esc(p.thumb) + '" alt="' + esc(p.caption || '') + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
+      (p.caption ? '<p class="cap">' + esc(p.caption) + '</p>' : '') + '</li>';
+  }
+
   function renderHome(cfg) {
     var h = '';
     var founded = cfg.founded_year ? '<p class="hero-meta">' + esc(T.foundedPrefix) + esc(cfg.founded_year) + '</p>' : '';
@@ -97,6 +102,15 @@
       '<a class="btn btn-quiet" href="members.html' + Q + '">' + esc(T.ctaMembers) + '</a></div></div>' +
       '<div class="hero-art" aria-hidden="false">' + targetSvg() + '</div></div></section>';
 
+    // รูปหมู่ต้อนรับผู้เริ่มต้น: ใช้รูปแรก ๆ ของ Highlights (จำนวนตาม group_photos, ปกติ 3)
+    var all = (D.highlights || []).filter(function (x) { return x.thumb; });
+    var nGroup = cfg.group_photos === undefined || cfg.group_photos === '' ? 3 : Math.max(0, Number(cfg.group_photos) || 0);
+    var group = all.slice(0, nGroup);
+    h += '<section class="block welcome"><div class="wrap"><h2>' + esc(T.welcome.title) + '</h2><p class="welcome-lead">' + esc(T.welcome.lead) + '</p>' +
+      '<ul class="assure">' + T.welcome.points.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      (group.length ? '<ul class="photo-grid group-grid">' + group.map(function (p, i) { return photoLi(p, i); }).join('') + '</ul>' : '') +
+      '<p class="welcome-cta"><a class="btn btn-primary" href="#join">' + esc(T.ctaJoin) + '</a></p></div></section>';
+
     h += '<section class="block"><div class="wrap narrow"><h2>' + esc(T.about.title) + '</h2>' +
       T.about.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div></section>';
 
@@ -107,16 +121,15 @@
       (cfg.venue ? '<p class="venue">' + esc(T.venuePrefix) + esc(cfg.venue) + '</p>' : '') +
       '</div></section>';
 
-    // รูปกิจกรรม (แท็บ Highlights — เลือกและเรียงลำดับโดยแอดมิน)
+    // รูปกิจกรรม (แท็บ Highlights — ที่เหลือหลังรูปหมู่ด้านบน; เลือกและเรียงลำดับโดยแอดมิน)
     var limit = Number(cfg.highlights_limit) || 6;
-    var hl = (D.highlights || []).filter(function (x) { return x.thumb; }).slice(0, limit);
-    if (hl.length) {
+    var hl = all.slice(0, Math.max(limit, nGroup));
+    var rest = hl.slice(nGroup);
+    if (rest.length) {
       h += '<section class="block"><div class="wrap"><h2>' + esc(T.highlights.title) + '</h2><ul class="photo-grid hl-grid">' +
-        hl.map(function (p, i) {
-          return '<li><button type="button" class="photo" data-i="' + i + '" aria-label="' + esc(T.results.openPhoto) + '"><img src="' + esc(p.thumb) + '" alt="' + esc(p.caption || '') + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
-            (p.caption ? '<p class="cap">' + esc(p.caption) + '</p>' : '') + '</li>';
-        }).join('') + '</ul></div></section>' + lightboxHtml();
+        rest.map(function (p, i) { return photoLi(p, i + nGroup); }).join('') + '</ul></div></section>';
     }
+    if (hl.length) h += lightboxHtml();
 
     // วิดีโอ (YouTube) — แสดงเมื่อมีลิงก์ และ video_show ไม่ใช่ 0
     var vid = cfg.video_id || ytId(cfg.video_url);
@@ -128,7 +141,12 @@
 
     h += '<section class="block"><div class="wrap narrow"><h2>' + esc(T.safety.title) + '</h2><p>' + esc(T.safety.body) + '</p></div></section>';
 
-    h += '<section class="block join" id="join"><div class="wrap narrow"><h2>' + esc(T.join.title) + '</h2><p>' + esc(T.join.body) + '</p>' +
+    var applyNote = cfg.apply_note ? '<p class="apply-note">' + esc(cfg.apply_note) + '</p>' : '';
+    var applyUrl = /^https?:\/\//i.test(String(cfg.apply_url || '')) ? cfg.apply_url : '';
+    var apply = applyUrl
+      ? '<p class="apply"><a class="btn btn-primary btn-big" href="' + esc(applyUrl) + '" target="_blank" rel="noopener">' + esc(cfg.apply_label || T.join.applyBtn) + '</a></p>'
+      : '<p class="apply-soon">' + esc(T.join.applySoon) + '</p>';
+    h += '<section class="block join" id="join"><div class="wrap narrow"><h2>' + esc(T.join.title) + '</h2><p>' + esc(T.join.body) + '</p>' + applyNote + apply +
       '<p class="join-phone"><a href="' + esc(C.telHref(cfg.contact_phone)) + '">' + esc(cfg.contact_phone) + '</a></p>' +
       '<p class="join-who">' + esc(T.join.contactPrefix) + esc(cfg.contact_name || '') + '</p>' +
       '<p class="notice">' + esc(T.join.notice) + '</p></div></section>';
@@ -139,7 +157,7 @@
     wireVideos(document.getElementById('app'));
     if (!r.hl.length) return;
     var lb = makeLightbox(); lb.set(r.hl);
-    document.querySelector('.hl-grid').addEventListener('click', function (e) {
+    document.getElementById('app').addEventListener('click', function (e) {
       var p = e.target.closest('.photo'); if (p) lb.open(Number(p.getAttribute('data-i')));
     });
   }

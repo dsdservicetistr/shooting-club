@@ -76,3 +76,7 @@ h1, h2, h3 { font-weight: 700; }
 .award-photo { border: 3px solid var(--ink); }
 .award-score b { color: var(--mark); -webkit-text-stroke: .5px var(--ink); }
 .video-one .video { border-radius: var(--radius); }
+
+.assure li { background: #fff; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink); }
+.apply-note { color: var(--ink); background: #fff; display: inline-block; padding: 4px 12px; border: 3px solid var(--ink); border-radius: 8px; }
+.apply-soon { background: #fff; border: 3px dashed var(--ink); border-radius: 12px; }

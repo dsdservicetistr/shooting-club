@@ -16,7 +16,11 @@ window.CLUB_DEMO = {
     video_url: 'https://youtu.be/dQw4w9WgXcQ',
     video_id: 'dQw4w9WgXcQ',
     video_title: '',
-    highlights_limit: '6'
+    highlights_limit: '6',
+    group_photos: '3',
+    apply_note: 'เปิดรับสมัครสมาชิกใหม่ ปี 2570 (ข้อความตัวอย่าง)',
+    apply_url: '',
+    apply_label: ''
   },
   members: [
     { id: 'M001', full_name: 'ประธานผู้ก่อตั้ง ตัวอย่าง', first_name: 'ประธานผู้ก่อตั้ง', last_name: 'ตัวอย่าง', photo: '', role: 'ประธานผู้ก่อตั้ง', tagline: 'คำโปรยของประธานผู้ก่อตั้ง' },
