@@ -38,7 +38,7 @@
     if (!vids.length) return '';
     return '<h3 class="clips-h">' + esc(T.clips.title) + '</h3><ul class="clip-grid">' + vids.map(function (v) {
       return '<li><button type="button" class="video vert" data-yt="' + esc(v.youtube) + '" aria-label="' + esc(T.results.playVideo) + '">' +
-        '<img src="' + esc(ytThumbOar(v.youtube)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(ytThumb(v.youtube)) + '\'">' +
+        '<img src="' + esc(ytThumbOar(v.youtube)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(ytThumb(v.youtube)) + '\'" onload="if(this.naturalWidth&&this.naturalWidth<=130&&!this.dataset.fb){this.dataset.fb=1;this.src=\'' + esc(ytThumb(v.youtube)) + '\'}">' +
         '<span class="play" aria-hidden="true"></span></button>' +
         (v.caption ? '<p class="clip-cap">' + esc(v.caption) + '</p>' : '') + '</li>';
     }).join('') + '</ul>';
