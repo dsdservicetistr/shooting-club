@@ -144,6 +144,10 @@ p { margin: 0 0 1em; }
 .photo, .video { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--tint); cursor: pointer; overflow: hidden; border-radius: var(--radius); }
 .photo { aspect-ratio: 4 / 3; }
 .video, .video-frame { aspect-ratio: 16 / 9; }
+.video.vert, .video-frame.vert { aspect-ratio: 9 / 16; }
+.clips-h { margin: 40px 0 0; }
+.clip-grid { list-style: none; margin: 16px 0 8px; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 780px; }
+.clip-cap { margin: 8px 0 0; font-size: .95em; }
 .photo img, .video img { width: 100%; height: 100%; object-fit: cover; }
 .video-frame { width: 100%; border: 0; border-radius: var(--radius); }
 .play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(0, 0, 0, .65); }
@@ -179,6 +183,7 @@ p { margin: 0 0 1em; }
   .hero-art { order: -1; }
   .target { max-width: 280px; margin: 0 auto; }
   .perks { grid-template-columns: 1fr; }
+  .clip-grid { grid-template-columns: 1fr; max-width: 280px; }
     .leader-row { grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 22px 0; }
   .award { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
   .photo-grid.hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

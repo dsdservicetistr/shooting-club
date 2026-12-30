@@ -40,7 +40,9 @@ window.CLUB_DEMO = {
     { id: 'R003', competition_id: 'C002', member_name: 'สมาชิกตัวอย่าง สอง', rank: 1, score: 97, award: 'ชนะเลิศ' }
   ],
   gallery: [
-    { id: 'G002', year: 2569, type: 'video', thumb: '', full: '', youtube: 'dQw4w9WgXcQ', caption: 'คลิปตัวอย่าง' }
+    { id: 'G001', year: 2568, type: 'video', thumb: '', full: '', youtube: 'dQw4w9WgXcQ', caption: 'อบรมการใช้งานและความปลอดภัย' },
+    { id: 'G002', year: 2568, type: 'video', thumb: '', full: '', youtube: 'aqz-KE-bpKQ', caption: 'สอนสมาชิกใหม่ลองยิง' },
+    { id: 'G003', year: 2569, type: 'video', thumb: '', full: '', youtube: 'jNQXAC9IVRw', caption: 'ทดลองยิงด้วยความปลอดภัย' }
   ],
   awards: [
     { id: 'A001', member_id: 'M002', title: 'ชนะเลิศ การแข่งขันตัวอย่าง', venue: 'สนามตัวอย่าง', date: '2026-06-14', score: 97, photo: PH('รูปรางวัล') },

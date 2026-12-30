@@ -27,7 +27,22 @@
     var m = v.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
     return m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : '');
   }
+  function ytThumbOar(id) { return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/oardefault.jpg'; }
   function ytThumb(id) { return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg'; }
+
+
+  // คลิปสั้นจากแท็บ Gallery (type = video) แสดงใต้ส่วน "สำหรับผู้สนใจ" — จำนวนตาม home_videos (ปกติ 3, 0 = ซ่อน)
+  function clipsHtml(cfg) {
+    var n = cfg.home_videos === undefined || cfg.home_videos === '' ? 3 : Math.max(0, Number(cfg.home_videos) || 0);
+    var vids = (D.gallery || []).filter(function (x) { return x.type === 'video' && x.youtube; }).slice(0, n);
+    if (!vids.length) return '';
+    return '<h3 class="clips-h">' + esc(T.clips.title) + '</h3><ul class="clip-grid">' + vids.map(function (v) {
+      return '<li><button type="button" class="video vert" data-yt="' + esc(v.youtube) + '" aria-label="' + esc(T.results.playVideo) + '">' +
+        '<img src="' + esc(ytThumbOar(v.youtube)) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(ytThumb(v.youtube)) + '\'">' +
+        '<span class="play" aria-hidden="true"></span></button>' +
+        (v.caption ? '<p class="clip-cap">' + esc(v.caption) + '</p>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
 
   // เปิดภาพขยาย (ใช้ร่วมกันทั้งหน้าแรกและหน้าผลแข่ง)
   function lightboxHtml() {
@@ -55,7 +70,7 @@
       var f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.getAttribute('data-yt')) + '?autoplay=1';
       f.title = 'วิดีโอ'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-      f.className = 'video-frame'; v.replaceWith(f);
+      f.className = 'video-frame' + (v.classList.contains('vert') ? ' vert' : ''); v.replaceWith(f);
     });
   }
 
@@ -118,6 +133,7 @@
     h += '<section class="block block-tint"><div class="wrap"><h2>' + esc(T.perks.title) + '</h2><div class="perks">' +
       T.perks.items.map(function (it) { return '<article class="perk"><h3>' + esc(it[0]) + '</h3><p>' + esc(it[1]) + '</p></article>'; }).join('') +
       '</div>' +
+      clipsHtml(cfg) +
       (cfg.venue ? '<p class="venue">' + esc(T.venuePrefix) + esc(cfg.venue) + '</p>' : '') +
       '</div></section>';
 
